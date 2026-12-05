@@ -1,0 +1,13 @@
+---
+title: "data_cleanup"
+format: html
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(readr)
+library(tidyverse)
+library(ggplot2)
+```
+
