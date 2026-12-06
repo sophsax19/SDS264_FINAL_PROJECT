@@ -9,5 +9,135 @@ editor_options:
 library(readr)
 library(tidyverse)
 library(ggplot2)
+library(tidyverse)
+library(rvest)
+library(polite)
+library(purrr)
+library(stringr)
+library(httr2)
+library(httr)
+
+romance_raw <- read_csv("romance_raw.csv")
 ```
+
+```{r}
+romance_tidy <- romance_raw |>
+  mutate(isbn = format(ISBN, scientific = FALSE))|>
+  mutate(title_url = str_to_lower(title), author = str_to_lower(author))|>
+  mutate(title_url = str_remove(title_url, ":.+$"))|>
+  mutate(title_url = str_remove(title_url, " edited"))|>
+  mutate(title_url = str_remove_all(title_url, "’"))|>
+  mutate(title_url = str_remove_all(title_url, "'"))|>
+  mutate(title_url = str_remove_all(title_url, ","))|>
+  mutate(title_url = str_remove_all(title_url, "\\."))|>
+  mutate(title_url = str_remove(title_url, "\\!"))|>
+  mutate(author = str_remove(author, " and.+$"))|>
+  mutate(author = str_remove(author, ",.+$"))|>
+  mutate(title_url = str_replace_all(title_url, " ", "-"), author_url = str_replace_all(author, " ", "-"))|>
+  mutate(author_url = str_replace_all(author_url, "\\.", "-"))|>
+  mutate(author_url = str_remove_all(author_url, "’"))|>
+  mutate(author_url = str_replace_all(author_url, "--", "-"))
+```
+
+```{r}
+getbookdata <- function(title, author, isbn){
+  url <- str_c("https://fable.co/book/", title, "-by-", author, "-", isbn)
+  
+  fable <- read_html(url)
+
+rating_temp <- fable |>
+  html_nodes(".Text-module-scss-module__yXps7a__v-subhead-s") |>
+  html_text()
+
+rating <- rating_temp[5]
+
+reviews_temp <- fable |>
+  html_nodes(".BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+  html_text()
+
+reviews <- parse_number(reviews_temp)
+
+sreviews_temp <- fable |>
+  html_nodes(".Text-module-scss-module__yXps7a__c-text-mid , .BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+  html_text()
+
+fivesreviews <- sreviews_temp[4]
+foursreviews <- sreviews_temp[6]
+threesreviews <- sreviews_temp[8]
+twosreviews <- sreviews_temp[10]
+onesreviews <- sreviews_temp[12]
+
+bookstats <- tibble(
+  title = title,
+  author = author, 
+  rating = rating, 
+  reviews = reviews, 
+  fivesreviews = fivesreviews, 
+  foursreviews = foursreviews, 
+  threesreviews = threesreviews,
+  twosreviews = twosreviews,
+  onesreviews = onesreviews
+)
+
+bookstats
+
+}
+
+```
+
+
+```{r}
+nrows <- nrow(romance_tidy)
+
+
+bookdata <- df("list")
+for (i in 0:5){
+  getbookdata(romance_tidy$title_url[i], romance_tidy$author_url[i], romance_tidy$isbn[i])
+}
+
+romance <- romance_tidy |>
+  select(title_url, author_url, isbn)|>
+  rename(title = title_url, author = author_url)
+
+pages2 <- purrr::map(getbookdata, romance)
+df_articles2 <- bind_rows(pages2)
+df_articles2
+```
+
+
+```{r}
+robotstxt::paths_allowed("https://fable.co/book/the-darkest-seduction-by-gena-showalter-9781460399347")
+
+fable <- read_html("https://fable.co/book/the-darkest-seduction-by-gena-showalter-9781460399347")
+
+rating_temp <- fable |>
+  html_nodes(".Text-module-scss-module__yXps7a__v-subhead-s") |>
+  html_text()
+
+rating <- rating_temp[5]
+
+reviews_temp <- fable |>
+  html_nodes(".BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+  html_text()
+
+reviews <- parse_number(reviews_temp)
+
+sreviews_temp <- fable |>
+  html_nodes(".Text-module-scss-module__yXps7a__c-text-mid , .BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+  html_text()
+
+fivesreviews <- sreviews_temp[4]
+foursreviews <- sreviews_temp[6]
+threesreviews <- sreviews_temp[8]
+twosreviews <- sreviews_temp[10]
+onesreviews <- sreviews_temp[12]
+```
+
+
+
+
+
+
+
+
 
