@@ -91,7 +91,7 @@ nrows <- nrow(romance_tidy)
 
 
 bookdata <- df("list")
-for (i in 0:5){
+for (i in 1:5){
   getbookdata(romance_tidy$title_url[i], romance_tidy$author_url[i], romance_tidy$isbn[i])
 }
 
