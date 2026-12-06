@@ -36,14 +36,11 @@ romance_tidy <- romance_raw |>
   mutate(title_url = str_replace_all(title_url, " ", "-"), author_url = str_replace_all(author, " ", "-"))|>
   mutate(author_url = str_replace_all(author_url, "\\.", "-"))|>
   mutate(author_url = str_remove_all(author_url, "’"))|>
-  mutate(author_url = str_replace_all(author_url, "--", "-"))
+  mutate(author_url = str_replace_all(author_url, "--", "-"))|>
+  mutate(url = str_c("https://fable.co/book/", title_url, "-by-", author_url, "-", isbn))
 ```
 
 ```{r}
-romance <- romance_tidy |>
-  select(title_url, author_url, isbn)
-
-  row_list <- split(romance, seq(nrow(romance)))
   
 getbookdata <- function(url){
   
@@ -71,12 +68,6 @@ threesreviews <- parse_number(sreviews_temp[8])
 twosreviews <- parse_number(sreviews_temp[10])
 onesreviews <- parse_number(sreviews_temp[12])
 
-bookdata <- tibble(
-  rating = rating, 
-  reviews = reviews
-)
-
-print(bookdata)
 }
 
 ```
@@ -96,12 +87,10 @@ bookstats <- tibble(
   twosreviews = double(),
   onesreviews = double())
 
-for (i in 1:5){
-  title <- row_list[[i]][[1]]
-  author <- row_list[[i]][[2]]
-  isbn <- row_list[[i]][[3]]
-  
-  url <- str_c("https://fable.co/book/", title, "-by-", author, "-", isbn)
+url <- romance_tidy$url |> as.list()
+
+for (i in 1:50){
+  getbookdata(url[[i]])
 }
 
 ```
