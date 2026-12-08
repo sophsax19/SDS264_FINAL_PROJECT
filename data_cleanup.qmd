@@ -68,13 +68,13 @@ threesreviews <- parse_number(sreviews_temp[8])
 twosreviews <- parse_number(sreviews_temp[10])
 onesreviews <- parse_number(sreviews_temp[12])
 
+print(reviews)
 }
 
 ```
 
 
 ```{r}
-nrows <- nrow(romance_tidy)
 
 bookstats <- tibble(
   title = character(),
@@ -87,10 +87,21 @@ bookstats <- tibble(
   twosreviews = double(),
   onesreviews = double())
 
-url <- romance_tidy$url |> as.list()
 
-for (i in 1:50){
-  getbookdata(url[[i]])
+for (i in 1:5){
+  
+  bookstats[i,1] = romance_tidy$title[i]
+  
+  
+ url = romance_tidy$url[i]
+  
+fable <- read_html(url)
+
+  rating_temp <- fable |>
+  html_nodes(".Text-module-scss-module__yXps7a__v-subhead-s") |>
+  html_text()
+
+bookstats[i,3] = parse_number(rating_temp[5])
 }
 
 ```
