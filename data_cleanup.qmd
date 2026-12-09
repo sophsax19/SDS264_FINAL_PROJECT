@@ -59,7 +59,7 @@ bookstats <- tibble(
   
 rows <- nrow(romance_tidy)
 
-for (i in 1:1435){
+for (i in 1:15){
   
   bookstats[i,1] = romance_tidy$title[i]
   bookstats[i,2] = romance_tidy$author[i]
