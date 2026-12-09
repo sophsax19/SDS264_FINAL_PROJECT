@@ -85,13 +85,17 @@ bookstats <- tibble(
   foursreviews = double(), 
   threesreviews = double(),
   twosreviews = double(),
-  onesreviews = double())
+  onesreviews = double(),
+  description = character(),
+  year = double())
+  
 
 
-for (i in 1:5){
+for (i in 1:10){
   
   bookstats[i,1] = romance_tidy$title[i]
-  
+  bookstats[i,2] = romance_tidy$author[i]
+  bookstats[i,11] = romance_tidy$year[i]
   
  url = romance_tidy$url[i]
   
@@ -100,8 +104,34 @@ fable <- read_html(url)
   rating_temp <- fable |>
   html_nodes(".Text-module-scss-module__yXps7a__v-subhead-s") |>
   html_text()
+  
+sreviews_temp <- fable |>
+  html_nodes(".Text-module-scss-module__yXps7a__c-text-mid , .BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+  html_text()
+
+tags_temp <- fable |>
+  html_nodes(".BookDetailDescription-module-scss-module__Y1U_eW__tagList") |>
+  html_text()
+
+tropes_temp <- fable |>
+  html_nodes(".BookDetailTropes-module-scss-module__OMl6tG__tropeListItem") |>
+  html_text()
+
+desc_temp <- fable |>
+  html_nodes(".ExpandableText-module-scss-module__10317G__main") |>
+  html_text()
 
 bookstats[i,3] = parse_number(rating_temp[5])
+bookstats[i,5] = parse_number(sreviews_temp[4])
+bookstats[i,6] = parse_number(sreviews_temp[6])
+bookstats[i,7] = parse_number(sreviews_temp[8])
+bookstats[i,8] = parse_number(sreviews_temp[10])
+bookstats[i,9] = parse_number(sreviews_temp[12])
+bookstats[i,4] = sum(as.numeric(bookstats[i, 5:9]))
+bookstats[i,10] = desc_temp[1]
+
+
+  Sys.sleep(1)
 }
 
 ```
@@ -117,6 +147,12 @@ rating_temp <- fable |>
   html_text()
 
 rating <- rating_temp[5]
+
+desc_temp <- fable |>
+  html_nodes(".ExpandableText-module-scss-module__10317G__main") |>
+  html_text()
+
+description <- desc_temp[1]
 
 reviews_temp <- fable |>
   html_nodes(".BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
