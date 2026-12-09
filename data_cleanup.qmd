@@ -40,39 +40,6 @@ romance_tidy <- romance_raw |>
   mutate(url = str_c("https://fable.co/book/", title_url, "-by-", author_url, "-", isbn))
 ```
 
-```{r}
-  
-getbookdata <- function(url){
-  
-  fable <- read_html(url)
-
-rating_temp <- fable |>
-  html_nodes(".Text-module-scss-module__yXps7a__v-subhead-s") |>
-  html_text()
-
-rating <- rating_temp[5]
-
-reviews_temp <- fable |>
-  html_nodes(".BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
-  html_text()
-
-reviews <- parse_number(reviews_temp)
-
-sreviews_temp <- fable |>
-  html_nodes(".Text-module-scss-module__yXps7a__c-text-mid , .BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
-  html_text()
-
-fivesreviews <- parse_number(sreviews_temp[4])
-foursreviews <- parse_number(sreviews_temp[6])
-threesreviews <- parse_number(sreviews_temp[8])
-twosreviews <- parse_number(sreviews_temp[10])
-onesreviews <- parse_number(sreviews_temp[12])
-
-print(reviews)
-}
-
-```
-
 
 ```{r}
 
@@ -87,15 +54,16 @@ bookstats <- tibble(
   twosreviews = double(),
   onesreviews = double(),
   description = character(),
+  tags = character(),
   year = double())
   
-
+rows <- nrow(romance_tidy)
 
 for (i in 1:10){
   
   bookstats[i,1] = romance_tidy$title[i]
   bookstats[i,2] = romance_tidy$author[i]
-  bookstats[i,11] = romance_tidy$year[i]
+  bookstats[i,12] = romance_tidy$year[i]
   
  url = romance_tidy$url[i]
   
@@ -105,13 +73,19 @@ fable <- read_html(url)
   html_nodes(".Text-module-scss-module__yXps7a__v-subhead-s") |>
   html_text()
   
+  nreviews_temp <- fable |>
+    html_nodes(".BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+    html_text()
+  
 sreviews_temp <- fable |>
-  html_nodes(".Text-module-scss-module__yXps7a__c-text-mid , .BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+  html_nodes(".BookDetailRatingStats-module-scss-module__UQ-x7q__countGroup") |>
   html_text()
 
 tags_temp <- fable |>
-  html_nodes(".BookDetailDescription-module-scss-module__Y1U_eW__tagList") |>
+  html_nodes(".Flex-module-scss-module__iNqadW__gap-16 , .BookDetailDescription-module-scss-module__Y1U_eW__tagList") |>
   html_text()
+
+tags <- gsub("([a-z])([A-Z])", "\\1 \\2", tags_temp[4])
 
 tropes_temp <- fable |>
   html_nodes(".BookDetailTropes-module-scss-module__OMl6tG__tropeListItem") |>
@@ -122,13 +96,14 @@ desc_temp <- fable |>
   html_text()
 
 bookstats[i,3] = parse_number(rating_temp[5])
-bookstats[i,5] = parse_number(sreviews_temp[4])
-bookstats[i,6] = parse_number(sreviews_temp[6])
-bookstats[i,7] = parse_number(sreviews_temp[8])
-bookstats[i,8] = parse_number(sreviews_temp[10])
-bookstats[i,9] = parse_number(sreviews_temp[12])
-bookstats[i,4] = sum(as.numeric(bookstats[i, 5:9]))
+bookstats[i,5] = parse_number(sreviews_temp[1])
+bookstats[i,6] = parse_number(sreviews_temp[2])
+bookstats[i,7] = parse_number(sreviews_temp[3])
+bookstats[i,8] = parse_number(sreviews_temp[4])
+bookstats[i,9] = parse_number(sreviews_temp[5])
+bookstats[i,4] = parse_number(nreviews_temp[1])
 bookstats[i,10] = desc_temp[1]
+bookstats[i,11] = tags[1]
 
 
   Sys.sleep(1)
@@ -137,39 +112,6 @@ bookstats[i,10] = desc_temp[1]
 ```
 
 
-```{r}
-robotstxt::paths_allowed("https://fable.co/book/the-darkest-seduction-by-gena-showalter-9781460399347")
-
-fable <- read_html("https://fable.co/book/the-darkest-seduction-by-gena-showalter-9781460399347")
-
-rating_temp <- fable |>
-  html_nodes(".Text-module-scss-module__yXps7a__v-subhead-s") |>
-  html_text()
-
-rating <- rating_temp[5]
-
-desc_temp <- fable |>
-  html_nodes(".ExpandableText-module-scss-module__10317G__main") |>
-  html_text()
-
-description <- desc_temp[1]
-
-reviews_temp <- fable |>
-  html_nodes(".BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
-  html_text()
-
-reviews <- parse_number(reviews_temp)
-
-sreviews_temp <- fable |>
-  html_nodes(".Text-module-scss-module__yXps7a__c-text-mid , .BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
-  html_text()
-
-fivesreviews <- sreviews_temp[4]
-foursreviews <- sreviews_temp[6]
-threesreviews <- sreviews_temp[8]
-twosreviews <- sreviews_temp[10]
-onesreviews <- sreviews_temp[12]
-```
 
 
 
