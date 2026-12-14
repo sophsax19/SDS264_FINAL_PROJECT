@@ -40,6 +40,19 @@ romance_tidy <- romance_raw |>
   mutate(url = str_c("https://fable.co/book/", title_url, "-by-", author_url, "-", isbn))
 ```
 
+```{r}
+fable <- read_html("https://fable.co/book/last-kiss-goodnight-by-gena-showalter-9781451671612")
+
+
+ nreviews_temp <- fable |>
+    html_nodes(".BookDetailReviewLine-module-scss-module__ne1zFW__ratings") |>
+    html_text()
+  
+sreviews_temp <- fable |>
+  html_nodes(".BookDetailRatingStats-module-scss-module__UQ-x7q__countGroup") |>
+  html_text()
+```
+
 
 ```{r}
 
@@ -54,16 +67,14 @@ bookstats <- tibble(
   twosreviews = double(),
   onesreviews = double(),
   description = character(),
-  most_similar = character(),
-  year = double())
+  year = double(),
+  tag1 = character())
   
-rows <- nrow(romance_tidy)
-
-for (i in 1:15){
+for (i in 1:1435){
   
   bookstats[i,1] = romance_tidy$title[i]
   bookstats[i,2] = romance_tidy$author[i]
-  bookstats[i,12] = romance_tidy$year[i]
+  bookstats[i,11] = romance_tidy$year[i]
   
  url = romance_tidy$url[i]
   
@@ -82,20 +93,12 @@ sreviews_temp <- fable |>
   html_text()
 
 desc_temp <- fable |>
-  html_nodes(".ExpandableText-module-scss-module__10317G__main") |>
+  html_nodes("#_R_2bb5fiv5u59fjb_") |>
   html_text()
 
-similar_temp <- fable |>
-  html_nodes(".AuthorSpotlight-module-scss-module__Z_ZpsG__container") |>
+tags_temp <- fable |>
+  html_nodes(".BookDetailDescription-module-scss-module__Y1U_eW__tagListItem") |>
   html_text()
-
-similar_temp2 <- similar_temp |>
-  str_split("(?<=Clubs)") %>%
-  unlist() %>%
-  str_remove("^[A-Z]{2}(?=[A-Z][a-z])") %>%
-  str_remove("\\d+\\s*Clubs$") 
-
-most_similar <- similar_temp2[1]
 
 bookstats[i,3] = parse_number(rating_temp[5])
 bookstats[i,5] = parse_number(sreviews_temp[1])
@@ -105,7 +108,7 @@ bookstats[i,8] = parse_number(sreviews_temp[4])
 bookstats[i,9] = parse_number(sreviews_temp[5])
 bookstats[i,4] = parse_number(nreviews_temp[1])
 bookstats[i,10] = desc_temp[1]
-bookstats[i,11] = most_similar
+bookstats[i,12] = tags_temp[1]
 
 
   Sys.sleep(1)
@@ -113,7 +116,24 @@ bookstats[i,11] = most_similar
 
 ```
 
+```{r}
+bookstats1 <- bookstats |>
+  mutate(
+    fivesreviews = if_else(str_detect(fivesreviews, "\\.[^0]"), fivesreviews * 1000,     fivesreviews), 
+    foursreviews = if_else(str_detect(foursreviews, "\\.[^0]"), foursreviews * 1000,     foursreviews), 
+    threesreviews = if_else(str_detect(threesreviews, "\\.[^0]"), threesreviews *        1000, threesreviews),
+    twosreviews = if_else(str_detect(twosreviews, "\\.[^0]"), twosreviews * 1000,        twosreviews),
+    onesreviews = if_else(str_detect(onesreviews, "\\.[^0]"), onesreviews * 1000,        onesreviews))|>
+  mutate(
+    fivesreviews = if_else(str_detect(title, "The Love Hypothesis"), fivesreviews *      1000, fivesreviews), 
+    twosreviews = if_else(str_detect(title, "People We Meet on Vacation"),      twosreviews * 1000, twosreviews))|>
+  drop_na(rating)
 
+```
+
+```{r}
+write.csv(bookstats1, "bookstats1.csv")
+```
 
 
 
