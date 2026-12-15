@@ -69,13 +69,18 @@ bookstats <- tibble(
   onesreviews = double(),
   description = character(),
   year = double(),
-  tag1 = character())
+  tag1 = character(),
+  covertype = character(), 
+  publisher = character())
   
 for (i in 1:1435){
   
   bookstats[i,1] = romance_tidy$title[i]
   bookstats[i,2] = romance_tidy$author[i]
   bookstats[i,11] = romance_tidy$year[i]
+  bookstats[i,13] = romance_tidy$Style[i]
+  bookstats[i,14] = romance_tidy$publisher[i]
+  bookstats[i,10] = romance_tidy$description[i]
   
  url = romance_tidy$url[i]
   
@@ -93,10 +98,6 @@ sreviews_temp <- fable |>
   html_nodes(".BookDetailRatingStats-module-scss-module__UQ-x7q__countGroup") |>
   html_text()
 
-desc_temp <- fable |>
-  html_nodes("#_R_2bb5fiv5u59fjb_") |>
-  html_text()
-
 tags_temp <- fable |>
   html_nodes(".BookDetailDescription-module-scss-module__Y1U_eW__tagListItem") |>
   html_text()
@@ -108,7 +109,6 @@ bookstats[i,7] = parse_number(sreviews_temp[3])
 bookstats[i,8] = parse_number(sreviews_temp[4])
 bookstats[i,9] = parse_number(sreviews_temp[5])
 bookstats[i,4] = parse_number(nreviews_temp[1])
-bookstats[i,10] = desc_temp[1]
 bookstats[i,12] = tags_temp[1]
 
 
