@@ -1,0 +1,13 @@
+---
+title: "Romance Novel Stats"
+output: flexdashboard::flex_dashboard
+runtime: shiny
+---
+
+```{r global, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(AER)
+library(tidyverse)
+library(ggplot2)
+```
