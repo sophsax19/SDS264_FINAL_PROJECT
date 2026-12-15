@@ -17,6 +17,7 @@ library(purrr)
 library(stringr)
 library(httr2)
 library(httr)
+library(ggridges)
 
 romance_raw <- read_csv("romance_raw.csv")
 ```
@@ -135,7 +136,17 @@ bookstats1 <- bookstats |>
 write.csv(bookstats1, "bookstats1.csv")
 ```
 
+## Pulling values
+```{r}
+bookstats1 |> 
+  count(author, sort = TRUE)
+```
 
+## Plot ideas
+```{r}
+
+ 
+```
 
 
 
