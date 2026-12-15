@@ -11,6 +11,7 @@ library(tidyverse)
 library(ggplot2)
 library(tidyverse)
 library(rvest)
+library(dplyr)
 library(polite)
 library(purrr)
 library(stringr)
@@ -128,7 +129,6 @@ bookstats1 <- bookstats |>
     fivesreviews = if_else(str_detect(title, "The Love Hypothesis"), fivesreviews *      1000, fivesreviews), 
     twosreviews = if_else(str_detect(title, "People We Meet on Vacation"),      twosreviews * 1000, twosreviews))|>
   drop_na(rating)
-
 ```
 
 ```{r}
