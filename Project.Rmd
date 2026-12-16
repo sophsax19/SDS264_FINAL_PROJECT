@@ -7,7 +7,67 @@ runtime: shiny
 ```{r global, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
-library(AER)
-library(tidyverse)
 library(ggplot2)
+library(dplyr)
+library(ggrepel)
+
+romance_data <- read.csv("bookstats1.csv") |>
+  mutate(year = as.factor(year))
+```
+
+About
+==========================
+
+Column {data-width = 200}
+-------------------------
+
+**Background Information**
+
+This R Markdown document uses Shiny to make it interactive. Unlike the more traditional workflow of creating static reports, you can now create documents that allow your readers to change the assumptions underlying your analysis and see the results immediately. 
+
+To learn more, see [Interactive Documents](http://rmarkdown.rstudio.com/authoring_shiny.html).
+
+Column {data-width = 200}
+-------------------------
+
+**Inputs and Outputs**
+
+You can embed Shiny inputs and outputs in your document. Outputs are automatically updated whenever inputs change.  This demonstrates how a standard R plot can be made interactive by wrapping it in the Shiny `renderPlot` function. The `selectInput` and `sliderInput` functions create the input widgets used to drive the plot.
+
+Author's Ratings
+==========================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+  selectInput(
+    inputId = "author_select", 
+    label = "Select Author:", 
+    choices = unique(romance_data$author), 
+    selected = "mary balogh"
+)
+)
+```
+
+Column 
+-------------------------
+
+### Author's Ratings
+
+```{r echo = FALSE}
+renderPlot({
+  data <- subset(romance_data, author == input$author_select)
+  
+  ggplot(data, aes(x = year, y = rating, label = title)) +
+  geom_point() +
+  geom_smooth() +
+  geom_text_repel() +
+  labs(
+    x = "Year", 
+    y = "Average Ratings of Books",
+    title = "Average Ratings of Books per Author"
+  )
+})
 ```
