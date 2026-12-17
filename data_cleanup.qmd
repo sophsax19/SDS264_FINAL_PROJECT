@@ -140,6 +140,10 @@ write.csv(bookstats1, "bookstats1.csv")
 ```{r}
 bookstats1 |> 
   count(author, sort = TRUE)
+
+bookstats1 |>
+  count(reviews, sort = TRUE)|>
+print(n=265)
 ```
 
 ## Plot ideas

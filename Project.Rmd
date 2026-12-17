@@ -10,9 +10,14 @@ library(tidyverse)
 library(ggplot2)
 library(dplyr)
 library(ggrepel)
+library(DT)
 
 romance_data <- read.csv("bookstats1.csv") |>
   mutate(year = as.factor(year))
+
+gems <- romance_data |>
+  filter(rating >= 4.3) |>
+  filter(reviews <= 10000)
 ```
 
 About
@@ -102,28 +107,18 @@ renderPlot({
 })
 ```
 
-Tab 2
+Polarizing Books
 ==========================
 
 Inputs {.sidebar}
 -------------------------
-
-```{r, echo=FALSE}
+```{r echo = FALSE}
 inputPanel(
   selectInput(
-    inputId = "book_select", 
-    label = "Book 1:", 
-    choices = unique(romance_data$title), 
-    selected = "The Secret Mistress"
-)
-)
-
-inputPanel(
-  selectInput(
-    inputId = "book_select2", 
-    label = "Book 2:", 
-    choices = unique(romance_data$title), 
-    selected = "The Secret Mistress"
+    inputId = "year_select", 
+    label = "Year:", 
+    choices = unique(romance_data$year), 
+    selected = "2011"
 )
 )
 ```
@@ -131,42 +126,51 @@ inputPanel(
 Column {data-width=600}
 -------------------------
 
-### Book 1 Reviews
+### Polarizing Books
 
 ```{r echo = FALSE}
 renderPlot({
-  ggplot(romance_data, aes(x = eruptions)) +
-    geom_histogram(
-      aes(y = after_stat(density)), 
-      bins = as.numeric(input$n_breaks2),
-      fill = "white", 
-      colour = "black"
-    ) +
-    geom_density(adjust = input$bw_adjust2, colour = "blue") +
-    labs(
-      x = "Duration (minutes)", 
-      title = "Geyser eruption duration"
-    )
-})
-```
-
-Column {data-width=600}
--------------------------
-
-### Author 2 Ratings
-
-```{r echo = FALSE}
-renderPlot({
-  data <- subset(romance_data, author == input$author_select2)
+  data <- subset(romance_data, year == input$year_select)
   
-  ggplot(data, aes(x = year, y = rating, label = title)) +
+  ggplot(data, aes(x = onesreviews, y = fivesreviews, label = title)) +
   geom_point() +
-  geom_smooth() +
   geom_text_repel() +
   labs(
-    x = "Year", 
-    y = "Average Ratings of Books",
-    title = "Average Ratings of Books of Author 2"
+    x = "Number of 1 Star Reviews", 
+    y = "Number of 5 Star Reviews",
+    title = "Polarizing Books"
   )
 })
 ```
+
+Hidden Gems Leaderboard
+==========================
+
+Inputs {.sidebar}
+-------------------------
+```{r echo = FALSE}
+gems_board <- gems |>
+  arrange(desc(reviews)) |>             
+  mutate(Rank = row_number()) |>       
+  select(Rank, title, author, rating, reviews, description)           
+```
+
+Column {data-width=600}
+-------------------------
+
+### Leaderboard
+
+```{r echo = FALSE}
+renderDT({
+  datatable(
+  gems_board,
+  rownames = FALSE,
+  options = list(
+    dom = 't',         
+    pageLength = 15,    
+    ordering = FALSE    
+  )
+)
+})
+```
+
