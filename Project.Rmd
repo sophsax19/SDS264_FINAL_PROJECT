@@ -34,7 +34,7 @@ Column {data-width = 200}
 
 You can embed Shiny inputs and outputs in your document. Outputs are automatically updated whenever inputs change.  This demonstrates how a standard R plot can be made interactive by wrapping it in the Shiny `renderPlot` function. The `selectInput` and `sliderInput` functions create the input widgets used to drive the plot.
 
-Author's Ratings
+Compare Author's Ratings
 ==========================
 
 Inputs {.sidebar}
@@ -44,17 +44,26 @@ Inputs {.sidebar}
 inputPanel(
   selectInput(
     inputId = "author_select", 
-    label = "Select Author:", 
+    label = "Select Author 1:", 
+    choices = unique(romance_data$author), 
+    selected = "mary balogh"
+)
+)
+
+inputPanel(
+  selectInput(
+    inputId = "author_select2", 
+    label = "Select Author 2:", 
     choices = unique(romance_data$author), 
     selected = "mary balogh"
 )
 )
 ```
 
-Column 
+Column {data-width=600}
 -------------------------
 
-### Author's Ratings
+### Author 1 Ratings
 
 ```{r echo = FALSE}
 renderPlot({
@@ -67,7 +76,97 @@ renderPlot({
   labs(
     x = "Year", 
     y = "Average Ratings of Books",
-    title = "Average Ratings of Books per Author"
+    title = "Average Ratings of Books of Author 1"
+  )
+})
+```
+
+Column {data-width=600}
+-------------------------
+
+### Author 2 Ratings
+
+```{r echo = FALSE}
+renderPlot({
+  data <- subset(romance_data, author == input$author_select2)
+  
+  ggplot(data, aes(x = year, y = rating, label = title)) +
+  geom_point() +
+  geom_smooth() +
+  geom_text_repel() +
+  labs(
+    x = "Year", 
+    y = "Average Ratings of Books",
+    title = "Average Ratings of Books of Author 2"
+  )
+})
+```
+
+Tab 2
+==========================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+  selectInput(
+    inputId = "book_select", 
+    label = "Book 1:", 
+    choices = unique(romance_data$title), 
+    selected = "The Secret Mistress"
+)
+)
+
+inputPanel(
+  selectInput(
+    inputId = "book_select2", 
+    label = "Book 2:", 
+    choices = unique(romance_data$title), 
+    selected = "The Secret Mistress"
+)
+)
+```
+
+Column {data-width=600}
+-------------------------
+
+### Book 1 Reviews
+
+```{r echo = FALSE}
+renderPlot({
+  ggplot(romance_data, aes(x = eruptions)) +
+    geom_histogram(
+      aes(y = after_stat(density)), 
+      bins = as.numeric(input$n_breaks2),
+      fill = "white", 
+      colour = "black"
+    ) +
+    geom_density(adjust = input$bw_adjust2, colour = "blue") +
+    labs(
+      x = "Duration (minutes)", 
+      title = "Geyser eruption duration"
+    )
+})
+```
+
+Column {data-width=600}
+-------------------------
+
+### Author 2 Ratings
+
+```{r echo = FALSE}
+renderPlot({
+  data <- subset(romance_data, author == input$author_select2)
+  
+  ggplot(data, aes(x = year, y = rating, label = title)) +
+  geom_point() +
+  geom_smooth() +
+  geom_text_repel() +
+  labs(
+    x = "Year", 
+    y = "Average Ratings of Books",
+    title = "Average Ratings of Books of Author 2"
   )
 })
 ```
