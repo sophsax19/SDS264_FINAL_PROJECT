@@ -1,6 +1,13 @@
 ---
 title: "Romance Novel Stats"
-output: flexdashboard::flex_dashboard
+output: 
+  flexdashboard::flex_dashboard:
+    theme:
+      version: 4
+      bg: "#FFF5F7"         
+      fg: "#2D1B22"         
+      primary: "#C2185B"    
+      navbar-bg: "#880E4F" 
 runtime: shiny
 ---
 
@@ -11,6 +18,7 @@ library(ggplot2)
 library(dplyr)
 library(ggrepel)
 library(DT)
+library(plotly)
 
 romance_data <- read.csv("bookstats1.csv") |>
   mutate(year = as.factor(year))
@@ -18,6 +26,13 @@ romance_data <- read.csv("bookstats1.csv") |>
 gems <- romance_data |>
   filter(rating >= 4.3) |>
   filter(reviews <= 10000)
+
+current_year <- as.numeric(format(Sys.Date(), "%Y"))
+
+age <- romance_data |> 
+  mutate(
+    book_age = current_year - as.numeric(as.character(year)),
+    tag1 = replace_na(tag1, "Unknown"))
 ```
 
 About
@@ -129,17 +144,18 @@ Column {data-width=600}
 ### Polarizing Books
 
 ```{r echo = FALSE}
-renderPlot({
+renderPlotly({
   data <- subset(romance_data, year == input$year_select)
   
-  ggplot(data, aes(x = onesreviews, y = fivesreviews, label = title)) +
-  geom_point() +
-  geom_text_repel() +
-  labs(
-    x = "Number of 1 Star Reviews", 
-    y = "Number of 5 Star Reviews",
-    title = "Polarizing Books"
-  )
+  p <- ggplot(data, aes(x = onesreviews, y = fivesreviews, text = title)) +
+    geom_point(alpha = 0.7) +
+    labs(
+      x = "Number of 1 Star Reviews",
+      y = "Number of 5 Star Reviews",
+      title = "Polarizing Books"
+    )
+  
+  ggplotly(p, tooltip = c("text", "x", "y"))
 })
 ```
 
@@ -174,3 +190,47 @@ renderDT({
 })
 ```
 
+Book Age
+==========================
+
+Inputs {.sidebar}
+-------------------------
+```{r echo = FALSE}
+inputPanel(
+  selectInput(
+    inputId = "tag_select", 
+    label = "Tag:", 
+    choices = unique(age$tag1), 
+    selected = "Unknown"
+),
+  checkboxInput(
+    inputId = "show_smooth", 
+    label = "Show trend line", 
+    value = FALSE
+  )
+)
+```
+
+Column {data-width=600}
+-------------------------
+
+### Book Age
+
+```{r echo = FALSE}
+renderPlotly({
+  data <- subset(age, tag1 == input$tag_select)
+  p <- ggplot(data, aes(x = book_age, y = rating)) +
+    geom_point(aes(text = title), alpha = 0.7) +
+    labs(
+      x = "Book Age (years)",
+      y = "Average Book Rating",
+      title = "Book Age and Ratings"
+    )
+  
+  if (input$show_smooth) {
+    p <- p + geom_smooth(method = "lm", se = FALSE, color = "#C2185B")
+  }
+  
+  ggplotly(p, tooltip = c("text", "x", "y"))
+})
+```

@@ -144,6 +144,9 @@ bookstats1 |>
 bookstats1 |>
   count(reviews, sort = TRUE)|>
 print(n=265)
+
+bookstats1 |>
+  count(tag1, sort = TRUE)
 ```
 
 ## Plot ideas
