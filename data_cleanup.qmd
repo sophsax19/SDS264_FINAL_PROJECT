@@ -151,10 +151,27 @@ bookstats1 |>
 
 ## Plot ideas
 ```{r}
-
- 
+bookstats1 <- read_csv("bookstats1.csv")
 ```
 
+```{r}
+bookstats1 |>
+  count(publisher)|>
+  arrange(desc(n))
+```
+
+```{r}
+bookstats1 |>
+  filter(publisher %in% c("Sourcebooks Casablanca", "Avon", "Berkely", "Forever", "HQN", "St. Martin's"))|>
+  pivot_longer(
+    cols = ends_with("sreviews"),
+    names_to = "n_reviews",
+    values_to = "amount"
+  ) |>
+  group_by(n_reviews)|>
+  ggplot(aes(x = n_reviews, y = amount))+
+  geom_boxplot()
+```
 
 
 

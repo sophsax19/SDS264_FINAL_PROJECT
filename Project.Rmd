@@ -43,7 +43,7 @@ Column {data-width = 200}
 
 **Project Overview**
 
-In this project, we are investigating potential relationships in romance novels with SOMETHING HERE. This can also be used to find some new romance novels to add to your shelf! We web-scraped from the book tracking website, [Fable](https://fable.co/), and used an existing romance novel dataset from HERE to give us a list of books to scrape with. 
+In this project, we are investigating potential relationships and distributions in romance novels with number of reviews, average ratings, publishers, publication year, tags, and more! We hope that by viewing this project, you gain some new insights on popular trends in the romance genre. This can also be used to find some new romance novels to add to your shelf! We web-scraped from the book tracking website, [Fable](https://fable.co/), and used an existing romance novel dataset from [HERE](https://docs.google.com/spreadsheets/d/1Rxz5IFE16bA9pPAY5_B5LhitvPDIlYrlMwp7fmszwOA/edit?gid=0#gid=0) to give us a list of books to scrape with. 
 
 As avid readers, we hope that this project gives some insight on what romance books are out there. 
 
@@ -232,5 +232,42 @@ renderPlotly({
   }
   
   ggplotly(p, tooltip = c("text", "x", "y"))
+})
+```
+
+Rating Distribution by Publisher
+==========================
+
+Inputs {.sidebar}
+-------------------------
+```{r echo = FALSE}
+inputPanel(
+  selectInput("boxplot_pub", label = "Publisher:",
+    choices = c("Sourcebooks Casablanca" = "Sourcebooks Casablanca",
+                "Avon" = "Avon",
+                "Forever" = "Forever",
+                "HQN" = "HQN",
+                "St. Martin's" = "St. Martin's"))
+)
+```
+
+Column {data-width=600}
+-------------------------
+
+### Book Age
+
+```{r echo = FALSE}
+renderPlot({
+  romance_data |>
+  filter(publisher == input$boxplot_pub)|>
+  pivot_longer(
+    cols = ends_with("sreviews"),
+    names_to = "n_reviews",
+    values_to = "amount"
+  ) |>
+  group_by(n_reviews)|>
+  ggplot(aes(x = n_reviews, y = amount))+
+  geom_boxplot()+
+  geom_jitter()
 })
 ```
