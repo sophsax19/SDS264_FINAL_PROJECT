@@ -43,6 +43,8 @@ Column {data-width = 200}
 
 **Project Overview**
 
+### Headings are like this
+
 In this project, we are investigating potential relationships and distributions in romance novels with number of reviews, average ratings, publishers, publication year, tags, and more! We hope that by viewing this project, you gain some new insights on popular trends in the romance genre. This can also be used to find some new romance novels to add to your shelf! We web-scraped from the book tracking website, [Fable](https://fable.co/), and used an existing romance novel dataset from [HERE](https://docs.google.com/spreadsheets/d/1Rxz5IFE16bA9pPAY5_B5LhitvPDIlYrlMwp7fmszwOA/edit?gid=0#gid=0) to give us a list of books to scrape with. 
 
 As avid readers, we hope that this project gives some insight on what romance books are out there. 
@@ -79,6 +81,8 @@ inputPanel(
 )
 )
 ```
+
+hello there
 
 Column {data-width=600}
 -------------------------
@@ -147,7 +151,13 @@ Column {data-width=600}
 renderPlotly({
   data <- subset(romance_data, year == input$year_select)
   
-  p <- ggplot(data, aes(x = onesreviews, y = fivesreviews, text = title)) +
+  p <- ggplot(data, aes(x = onesreviews, 
+                        y = fivesreviews, 
+                        text = paste0("<b>Title:</b> ", title, "<br>",
+                                      "<b>Author:</b> ", author, "<br>",         
+                                      "<b>1-Star Reviews:</b> ", onesreviews, "<br>",
+                                      "<b>5-Star Reviews:</b> ", fivesreviews, "<br>",
+                                      "<b>Description:</b> ", description, "<br>"))) +
     geom_point(alpha = 0.7) +
     labs(
       x = "Number of 1 Star Reviews",
@@ -155,7 +165,7 @@ renderPlotly({
       title = "Polarizing Books"
     )
   
-  ggplotly(p, tooltip = c("text", "x", "y"))
+  ggplotly(p, tooltip = "text")
 })
 ```
 
@@ -219,8 +229,20 @@ Column {data-width=600}
 ```{r echo = FALSE}
 renderPlotly({
   data <- subset(age, tag1 == input$tag_select)
+  
+  # Keep ONLY x and y in the global ggplot() aes()
   p <- ggplot(data, aes(x = book_age, y = rating)) +
-    geom_point(aes(text = title), alpha = 0.7) +
+    # Put the custom paste0() text inside geom_point() instead
+    geom_point(
+      aes(text = paste0(
+        "<b>Title:</b> ", title, "<br>",
+        "<b>Author:</b> ", author, "<br>",         
+        "<b>Book Age:</b> ", book_age, "<br>",
+        "<b>Rating:</b> ", rating, "<br>",
+        "<b>Description:</b> ", description, "<br>"
+      )), 
+      alpha = 0.7
+    ) +
     labs(
       x = "Book Age (years)",
       y = "Average Book Rating",
@@ -231,7 +253,7 @@ renderPlotly({
     p <- p + geom_smooth(method = "lm", se = FALSE, color = "#C2185B")
   }
   
-  ggplotly(p, tooltip = c("text", "x", "y"))
+  ggplotly(p, tooltip = "text")
 })
 ```
 
