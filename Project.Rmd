@@ -11,6 +11,13 @@ output:
 runtime: shiny
 ---
 
+```{css, echo=FALSE}
+.chart-wrapper {
+  border: 4px solid #880E4F;
+  border-radius: 5px;
+}
+```
+
 ```{r global, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
@@ -38,14 +45,25 @@ age <- romance_data |>
 About
 ==========================
 
-Column {data-width = 200}
+Column {data-width = 100}
 -------------------------
 
-**Romance Novel Ratings, Reviews, and More!**
+**When was the last time you read a good book?**
 
 In this project, we are investigating potential relationships and distributions in romance novels with number of reviews, average ratings, publishers, publication year, tags, and more! We hope that by viewing this project, you gain some new insights on popular trends in the romance genre. This can also be used to find some new romance novels to add to your shelf! We web-scraped from the book tracking website, [Fable](https://fable.co/), and used an existing romance novel [dataset](https://docs.google.com/spreadsheets/d/1Rxz5IFE16bA9pPAY5_B5LhitvPDIlYrlMwp7fmszwOA/edit?gid=0#gid=0) to give us a list of books to scrape with. 
 
-As avid readers, we hope that this project gives some insight on what romance books are out there. 
+```{r, echo=FALSE, out.width="50%"}
+knitr::include_graphics("fable_logo.jpg")
+```
+
+As avid readers, we hope that this project gives some insight on what romance books are out there, and what trends appear in the online rating system on Fable. 
+
+On this page you can find initial plots showing the trends and distributions over the years. Use the tabs at the top to look at more visualizations, and don't forgot to change the input panel on the right to look at different factors!
+
+Column {data-width = 200}
+-------------------------
+
+### Rating Distribution {.custom-border}
 
 ```{r echo = FALSE}
 renderPlot({
@@ -54,17 +72,19 @@ renderPlot({
   geom_histogram(color = "hotpink", fill = "pink") +
   labs(
     x = "Rating", 
-    y = "Amount of Books",
-    title = "Rating Distribution"
+    y = "Amount of Books"
   )+
     theme_classic()
 })
 ```
 
-Column {data-width = 200}
--------------------------
+```{css, echo=FALSE}
+.custom-border {
+  border: 3px solid #880E4F !important;
+}
+```
 
-On this page you can find initial plots showing the trends and distributions over the years. Use the tabs at the top to look at more visualizations, and don't forgot to change the input panel on the right to look at different factors!
+### Amount of Reviews over Time {.custom-border}
 
 ```{r echo = FALSE}
 renderPlot({
@@ -74,20 +94,25 @@ renderPlot({
   geom_jitter(shape = "\u2665", size = 5, color = "hotpink") +
   labs(
     x = "Publication Year", 
-    y = "Amount of Reviews per Book",
-    title = "Amount of Reviews over Time"
+    y = "Amount of Reviews per Book"
   )+
     theme_classic()
 })
 ```
 
-As you can see, using the website Fable to rate and review books didn't become popular until around 2020!
+```{css, echo=FALSE}
+.custom-border {
+  border: 3px solid #880E4F !important;
+}
+```
 
 Compare Author's Ratings
 ==========================
 
 Inputs {.sidebar}
 -------------------------
+
+### Choose Two Authors
 
 ```{r, echo=FALSE}
 inputPanel(
@@ -123,7 +148,7 @@ renderPlot({
   ggplot(data, aes(x = year, 
                    y = rating, 
                    label = title)) +
-  geom_point() +
+  geom_point(shape = "\u2665", size = 5) +
   geom_smooth() +
   geom_text_repel() + #labels each point with book title
   labs(
@@ -146,7 +171,7 @@ renderPlot({
   ggplot(data, aes(x = year, 
                    y = rating, 
                    label = title)) +
-  geom_point() +
+  geom_point(shape = "\u2665", size = 5) +
   geom_smooth() +
   geom_text_repel() + #labels each point with book title
   labs(
@@ -162,6 +187,9 @@ Polarizing Books
 
 Inputs {.sidebar}
 -------------------------
+
+### Choose a Year
+
 ```{r echo = FALSE}
 inputPanel(
   selectInput(
@@ -206,21 +234,19 @@ renderPlotly({
 Hidden Gems Leaderboard
 ==========================
 
-Inputs {.sidebar}
--------------------------
-```{r echo = FALSE}
-gems_board <- gems |>
-  arrange(desc(reviews)) |>             
-  mutate(Rank = row_number()) |>       
-  select(Rank, title, author, rating, reviews, description)           
-```
-
 Column {data-width=600}
 -------------------------
 
 ### Leaderboard
 
 This is a list of books with ratings over 4.3, but with less than 10,000 reviews! By scrolling through this list, we hope that you can find some highly rating books that might not be super popular! 
+
+```{r echo = FALSE}
+gems_board <- gems |>
+  arrange(desc(reviews)) |>             
+  mutate(Rank = row_number()) |>       
+  select(Rank, title, author, rating, reviews, description)           
+```
 
 ```{r echo = FALSE}
 renderDT({
@@ -241,6 +267,9 @@ Book Age
 
 Inputs {.sidebar}
 -------------------------
+
+### Choose a Popular Tag
+
 ```{r echo = FALSE}
 inputPanel(
   selectInput(
@@ -299,6 +328,9 @@ Rating Distribution by Publisher
 
 Inputs {.sidebar}
 -------------------------
+
+### Choose a Publisher 
+
 ```{r echo = FALSE}
 inputPanel(
   selectInput("boxplot_pub", label = "Publisher:",
@@ -332,3 +364,6 @@ renderPlot({
   geom_jitter()
 })
 ```
+
+Main Takeaways (hopefully a new book!)
+==========================
