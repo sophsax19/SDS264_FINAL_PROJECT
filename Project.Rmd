@@ -112,7 +112,7 @@ Compare Author's Ratings
 Inputs {.sidebar}
 -------------------------
 
-### Choose Two Authors
+**Choose Two Authors**
 
 ```{r, echo=FALSE}
 inputPanel(
@@ -188,7 +188,7 @@ Polarizing Books
 Inputs {.sidebar}
 -------------------------
 
-### Choose a Year
+**Choose a Year**
 
 ```{r echo = FALSE}
 inputPanel(
@@ -268,7 +268,7 @@ Book Age
 Inputs {.sidebar}
 -------------------------
 
-### Choose a Popular Tag
+**Choose a Popular Tag**
 
 ```{r echo = FALSE}
 inputPanel(
@@ -329,7 +329,7 @@ Rating Distribution by Publisher
 Inputs {.sidebar}
 -------------------------
 
-### Choose a Publisher 
+**Choose a Publisher** 
 
 ```{r echo = FALSE}
 inputPanel(
