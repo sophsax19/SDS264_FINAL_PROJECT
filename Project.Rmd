@@ -1,5 +1,5 @@
 ---
-title: "Romance Novel Stats"
+title: "Romance Novel Ratings, Reviews, and More!"
 output: 
   flexdashboard::flex_dashboard:
     theme:
@@ -21,18 +21,18 @@ library(DT)
 library(plotly)
 
 romance_data <- read.csv("bookstats1.csv") |>
-  mutate(year = as.factor(year))
+  mutate(year = as.factor(year)) #creating year into factors
 
 gems <- romance_data |>
   filter(rating >= 4.3) |>
-  filter(reviews <= 10000)
+  filter(reviews <= 10000) # only including more than 4.3 rating AND less than 10k total reviews
 
-current_year <- as.numeric(format(Sys.Date(), "%Y"))
+current_year <- as.numeric(format(Sys.Date(), "%Y")) #update for future years and not just 2026
 
 age <- romance_data |> 
   mutate(
-    book_age = current_year - as.numeric(as.character(year)),
-    tag1 = replace_na(tag1, "Unknown"))
+    book_age = current_year - as.numeric(as.character(year)), #creating book age variable 
+    tag1 = replace_na(tag1, "Unknown")) #replacing NA to be unknown
 ```
 
 About
@@ -43,7 +43,7 @@ Column {data-width = 200}
 
 **Romance Novel Ratings, Reviews, and More!**
 
-In this project, we are investigating potential relationships and distributions in romance novels with number of reviews, average ratings, publishers, publication year, tags, and more! We hope that by viewing this project, you gain some new insights on popular trends in the romance genre. This can also be used to find some new romance novels to add to your shelf! We web-scraped from the book tracking website, [Fable](https://fable.co/), and used an existing romance novel dataset from [HERE](https://docs.google.com/spreadsheets/d/1Rxz5IFE16bA9pPAY5_B5LhitvPDIlYrlMwp7fmszwOA/edit?gid=0#gid=0) to give us a list of books to scrape with. 
+In this project, we are investigating potential relationships and distributions in romance novels with number of reviews, average ratings, publishers, publication year, tags, and more! We hope that by viewing this project, you gain some new insights on popular trends in the romance genre. This can also be used to find some new romance novels to add to your shelf! We web-scraped from the book tracking website, [Fable](https://fable.co/), and used an existing romance novel [dataset](https://docs.google.com/spreadsheets/d/1Rxz5IFE16bA9pPAY5_B5LhitvPDIlYrlMwp7fmszwOA/edit?gid=0#gid=0) to give us a list of books to scrape with. 
 
 As avid readers, we hope that this project gives some insight on what romance books are out there. 
 
@@ -69,7 +69,8 @@ On this page you can find initial plots showing the trends and distributions ove
 ```{r echo = FALSE}
 renderPlot({
   
-  ggplot(romance_data, aes(x = year, y = reviews)) +
+  ggplot(romance_data, aes(x = year, 
+                           y = reviews)) +
   geom_jitter(shape = "\u2665", size = 5, color = "hotpink") +
   labs(
     x = "Publication Year", 
@@ -93,7 +94,7 @@ inputPanel(
   selectInput(
     inputId = "author_select", 
     label = "Select Author 1:", 
-    choices = unique(romance_data$author), 
+    choices = unique(romance_data$author), #creates unique tab for each author
     selected = "mary balogh"
 )
 )
@@ -119,10 +120,12 @@ Column {data-width=600}
 renderPlot({
   data <- subset(romance_data, author == input$author_select)
   
-  ggplot(data, aes(x = year, y = rating, label = title)) +
+  ggplot(data, aes(x = year, 
+                   y = rating, 
+                   label = title)) +
   geom_point() +
   geom_smooth() +
-  geom_text_repel() +
+  geom_text_repel() + #labels each point with book title
   labs(
     x = "Year", 
     y = "Average Ratings of Books",
@@ -140,10 +143,12 @@ Column {data-width=600}
 renderPlot({
   data <- subset(romance_data, author == input$author_select2)
   
-  ggplot(data, aes(x = year, y = rating, label = title)) +
+  ggplot(data, aes(x = year, 
+                   y = rating, 
+                   label = title)) +
   geom_point() +
   geom_smooth() +
-  geom_text_repel() +
+  geom_text_repel() + #labels each point with book title
   labs(
     x = "Year", 
     y = "Average Ratings of Books",
@@ -181,7 +186,7 @@ renderPlotly({
   
   p <- ggplot(data, aes(x = onesreviews, 
                         y = fivesreviews, 
-                        text = paste0("<b>Title:</b> ", title, "<br>",
+                        text = paste0("<b>Title:</b> ", title, "<br>", #relabels the text box to make it cleaner
                                       "<b>Author:</b> ", author, "<br>",         
                                       "<b>1-Star Reviews:</b> ", onesreviews, "<br>",
                                       "<b>5-Star Reviews:</b> ", fivesreviews, "<br>",
@@ -224,7 +229,7 @@ renderDT({
   rownames = FALSE,
   options = list(
     dom = 't',         
-    pageLength = 99,    
+    pageLength = 99,    #including all observations
     ordering = FALSE    
   )
 )
@@ -263,11 +268,10 @@ Column {data-width=600}
 renderPlotly({
   data <- subset(age, tag1 == input$tag_select)
   
-  # Keep ONLY x and y in the global ggplot() aes()
-  p <- ggplot(data, aes(x = book_age, y = rating)) +
-    # Put the custom paste0() text inside geom_point() instead
+  p <- ggplot(data, aes(x = book_age, 
+                        y = rating)) +
     geom_point(
-      aes(text = paste0(
+      aes(text = paste0( #cleans up name labels
         "<b>Title:</b> ", title, "<br>",
         "<b>Author:</b> ", author, "<br>",         
         "<b>Book Age:</b> ", book_age, "<br>",
