@@ -40,6 +40,14 @@ age <- romance_data |>
   mutate(
     book_age = current_year - as.numeric(as.character(year)), #creating book age variable 
     tag1 = replace_na(tag1, "Unknown")) #replacing NA to be unknown
+
+boxplot <- romance_data |>
+  pivot_longer(
+    cols = ends_with("sreviews"),
+    names_to = "n_reviews",
+    values_to = "amount"
+  ) |>
+  group_by(n_reviews)
 ```
 
 About
@@ -59,6 +67,18 @@ knitr::include_graphics("fable_logo.jpg")
 As avid readers, we hope that this project gives some insight on what romance books are out there, and what trends appear in the online rating system on Fable. 
 
 On this page you can find initial plots showing the trends and distributions over the years. Use the tabs at the top to look at more visualizations, and don't forgot to change the input panel on the right to look at different factors!
+
+**Questions Investigated:**
+
+What authors have the best (or worst) ratings over time?
+
+What books have the most 1 star and 5 star reviews every year?
+
+What books have a high rating of 4.3 or higher with less than 10,000 reviews?
+
+Does book age, within genre, affect the rating of the book?
+
+What publishers have the most 1 through 5 star reviews?
 
 Column {data-width = 200}
 -------------------------
@@ -124,7 +144,7 @@ inputPanel(
     inputId = "author_select", 
     label = "Select Author 1:", 
     choices = unique(nbooks_author$author), #creates unique tab for each author
-    selected = "mary balogh"
+    selected = "debbie macomber"
 )
 )
 
@@ -133,7 +153,7 @@ inputPanel(
     inputId = "author_select2", 
     label = "Select Author 2:", 
     choices = unique(nbooks_author$author), 
-    selected = "mary balogh"
+    selected = "debbie macomber"
 )
 )
 ```
@@ -352,21 +372,28 @@ Choose a popular publisher, and see how their books compare in their distributio
 Column {data-width=600}
 -------------------------
 
-### Rating Distribution
+### Review Distribution
 
 ```{r echo = FALSE}
-renderPlot({
-  romance_data |>
-  filter(publisher == input$boxplot_pub)|>
-  pivot_longer(
-    cols = ends_with("sreviews"),
-    names_to = "n_reviews",
-    values_to = "amount"
-  ) |>
-  group_by(n_reviews)|>
-  ggplot(aes(x = n_reviews, y = amount))+
-  geom_boxplot()+
-  geom_jitter()
+renderPlotly({
+  data <- subset(boxplot, publisher == input$boxplot_pub)
+
+  order <- c("onesreviews", "twosreviews", "threesreviews", "foursreviews", "fivesreviews")
+  
+  p <- ggplot(data, aes(x = reorder(n_reviews, match(n_reviews, order)), 
+                        y = amount,
+                        text = paste0(
+                          "<b>Title:</b> ", title, "<br>",
+                          "<b>Author:</b> ", author, "<br>",         
+                          "<b>Rating:</b> ", rating, "<br>",
+                          "<b>Description:</b> ", description, "<br>"))) +
+       geom_boxplot() +
+       geom_jitter() +
+       labs(x = "Reviews",
+            y = "Number of Reviews",
+            title = "Review Distribution")
+  
+  ggplotly(p, tooltip = "text")
 })
 ```
 
