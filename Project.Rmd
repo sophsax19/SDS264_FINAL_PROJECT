@@ -19,6 +19,7 @@ runtime: shiny
 ```
 
 ```{r global, include=FALSE}
+#reading in necessary packages
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
 library(ggplot2)
@@ -47,7 +48,7 @@ boxplot <- romance_data |>
     names_to = "n_reviews",
     values_to = "amount"
   ) |>
-  group_by(n_reviews)
+  group_by(n_reviews) #pivoting to make it long for a boxplot
 ```
 
 About
@@ -142,18 +143,18 @@ nbooks_author <- romance_data |>
 inputPanel(
   selectInput(
     inputId = "author_select", 
-    label = "Select Author 1:", 
+    label = "Select Author 1:", #what it shows in the input bar
     choices = unique(nbooks_author$author), #creates unique tab for each author
-    selected = "debbie macomber"
+    selected = "debbie macomber" #what is selected in the input bar
 )
 )
 
 inputPanel(
   selectInput(
     inputId = "author_select2", 
-    label = "Select Author 2:", 
-    choices = unique(nbooks_author$author), 
-    selected = "debbie macomber"
+    label = "Select Author 2:", #what it shows in the input bar
+    choices = unique(nbooks_author$author), #creates unique tab for each author
+    selected = "debbie macomber" #what is selected in the input bar
 )
 )
 ```
@@ -161,10 +162,14 @@ inputPanel(
 
 Choose two authors from our list (search for an author in mind or simply scroll though and pick some!) to compare their average book ratings! Which author has the worst ratings? The best?
 
+This page shows 2 scatterplots with year on the x axis, from 2011 to 2023, and average ratings on the y axis, ranging from 1 star to 5 stars. 
+
+These plots allow us to compare 2 different authors and the ratings of all of their romance novels over time. This allows for the user to easily compare the authors book ratings in one spot.
+
 Column {data-width=600}
 -------------------------
 
-### Author 1 Ratings
+### `r renderUI({ str_to_title(input$author_select) })`
 
 ```{r echo = FALSE}
 renderPlot({
@@ -173,13 +178,13 @@ renderPlot({
   ggplot(data, aes(x = year, 
                    y = rating, 
                    label = title)) +
-  geom_point(shape = "\u2665", size = 5) +
+  geom_point(shape = "\u2665", size = 5) + #heart shape and size
   geom_smooth() +
-  geom_text_repel() + #labels each point with book title
+  geom_text_repel() + #labels points
   labs(
     x = "Year", 
     y = "Average Ratings of Books",
-    title = "Average Ratings of Books of Author 1"
+    title = paste("Average Ratings of Books by", str_to_title(input$author_select)) #dynamic title
   )
 })
 ```
@@ -187,7 +192,7 @@ renderPlot({
 Column {data-width=600}
 -------------------------
 
-### Author 2 Ratings
+### `r renderUI({ str_to_title(input$author_select2) })`
 
 ```{r echo = FALSE}
 renderPlot({
@@ -196,13 +201,13 @@ renderPlot({
   ggplot(data, aes(x = year, 
                    y = rating, 
                    label = title)) +
-  geom_point(shape = "\u2665", size = 5) +
+  geom_point(shape = "\u2665", size = 5) + #heart shape and size
   geom_smooth() +
-  geom_text_repel() + #labels each point with book title
+  geom_text_repel() + #labels points
   labs(
     x = "Year", 
     y = "Average Ratings of Books",
-    title = "Average Ratings of Books of Author 2"
+    title = paste("Average Ratings of Books by", str_to_title(input$author_select2)) #dynamic title
   )
 })
 ```
@@ -219,19 +224,23 @@ Inputs {.sidebar}
 inputPanel(
   selectInput(
     inputId = "year_select", 
-    label = "Year:", 
-    choices = unique(romance_data$year), 
-    selected = "2011"
+    label = "Year:", #what is labeled in the input bar
+    choices = unique(romance_data$year), #creates drop down
+    selected = "2011" #what is selected in the input bar
 )
 )
 ```
 
 Choose a year, and you can see each book's amount of five star AND one star reviews! Which books have equal amounts of both? I wonder why that is...
 
+This page shows a scatterplot with Number of 1 Star Reviews on the x axis, ranging from 0 to 851, and Number of 5 Star Reviews on the y axis, ranging from 0 to 17.2 million.
+
+Books can be crowd-pleasers or just miss the mark. With the exception of 2012, there are some polarizing books with high numbers of 1 star and 5 star reviews. Some examples include *Happy Place* and *Beach Read* by Emily Henry, *The Bride Test* by Helen Hoang, and *Rush* by Maya Banks. 
+
 Column {data-width=600}
 -------------------------
 
-### Polarizing Books
+### Polarizing Books 
 
 ```{r echo = FALSE}
 renderPlotly({
@@ -248,7 +257,7 @@ renderPlotly({
     labs(
       x = "Number of 1 Star Reviews",
       y = "Number of 5 Star Reviews",
-      title = "Polarizing Books"
+      title = paste("Polarizing Books of", str_to_title(input$year_select)) #dynamic title
     )
 
   
@@ -264,13 +273,13 @@ Column {data-width=600}
 
 ### Leaderboard
 
-This is a list of books with ratings over 4.3, but with less than 10,000 reviews! By scrolling through this list, we hope that you can find some highly rating books that might not be super popular! 
+This is a list of books with ratings over 4.3, but with less than 10,000 reviews! By scrolling through this list, we hope that you can find some highly rating books that might not be super popular! There are some fan favorites with limited reviews. Your new favorite romance novel may be featured in this list!
 
 ```{r echo = FALSE}
 gems_board <- gems |>
   arrange(desc(reviews)) |>             
   mutate(Rank = row_number()) |>       
-  select(Rank, title, author, rating, reviews, description)           
+  select(Rank, title, author, rating, reviews, description) #sets up rules for ties in rank   
 ```
 
 ```{r echo = FALSE}
@@ -299,24 +308,28 @@ Inputs {.sidebar}
 inputPanel(
   selectInput(
     inputId = "tag_select", 
-    label = "Tag:", 
+    label = "Tag:", #what the label is in the input bar
     choices = unique(age$tag1), 
-    selected = "Unknown"
+    selected = "Unknown" #what is the default selection
 ),
   checkboxInput(
     inputId = "show_smooth", 
-    label = "Show trend line", 
-    value = FALSE
+    label = "Show trend line", #label of the click box
+    value = FALSE #default selection
   )
 )
 ```
 
 Choose a tag, and see the distribution of how old books are and what their average rating is! See if there are some tags that have stronger relationships of year and rating than others. What does this say about that tag?
 
+This page shows a scatterplot with book age on the x axis, ranging from 3 years to 15 years, and average rating on the y axis, ranging from 1 star to 5 stars.
+
+Subgenres with a positive correlation with the older the book is includes: Unknown, Romance, Fiction, Fantasy, LGBTQ+, and Feel Good. There was a negative correlation with book age with Literay Fiction, Historical Fiction, myster, and Religion and Spirituality subgenres. The Adventureous, Horror, Suspenseful, Classic, Moving, and Inspirational subgenres did not include enough observations to determine a correlation.
+
 Column {data-width=600}
 -------------------------
 
-### Book Age
+### Book Age and Ratings
 
 ```{r echo = FALSE}
 renderPlotly({
@@ -337,11 +350,11 @@ renderPlotly({
     labs(
       x = "Book Age (years)",
       y = "Average Book Rating",
-      title = "Book Age and Ratings"
+      title = paste("Book Age and Ratings of the", str_to_title(input$tag_select),"subgenre") #dynamic title
     )
   
   if (input$show_smooth) {
-    p <- p + geom_smooth(method = "lm", se = FALSE, color = "#C2185B")
+    p <- p + geom_smooth(method = "lm", se = FALSE, color = "#C2185B") # if else for the click of the smooth line
   }
   
   ggplotly(p, tooltip = "text")
@@ -369,6 +382,10 @@ inputPanel(
 
 Choose a popular publisher, and see how their books compare in their distribution of one through five star ratings. 
 
+This page shows 5 boxplots with 1 through 5 star reviews on the x axis and the number of reviews, per book, on the y axis. 
+
+HQN and Avon publishers have the most variability in the number of review they have.
+
 Column {data-width=600}
 -------------------------
 
@@ -378,11 +395,11 @@ Column {data-width=600}
 renderPlotly({
   data <- subset(boxplot, publisher == input$boxplot_pub)
 
-  order <- c("onesreviews", "twosreviews", "threesreviews", "foursreviews", "fivesreviews")
+  order <- c("onesreviews", "twosreviews", "threesreviews", "foursreviews", "fivesreviews") #changing the order of the x axis
   
   p <- ggplot(data, aes(x = reorder(n_reviews, match(n_reviews, order)), 
                         y = amount,
-                        text = paste0(
+                        text = paste0( #cleaning up labels
                           "<b>Title:</b> ", title, "<br>",
                           "<b>Author:</b> ", author, "<br>",         
                           "<b>Rating:</b> ", rating, "<br>",
@@ -391,7 +408,7 @@ renderPlotly({
        geom_jitter() +
        labs(x = "Reviews",
             y = "Number of Reviews",
-            title = "Review Distribution")
+            title = paste("Rating Distribution of", str_to_title(input$boxplot_pub))) #dynamic title
   
   ggplotly(p, tooltip = "text")
 })
@@ -399,3 +416,5 @@ renderPlotly({
 
 Main Takeaways (hopefully a new book!)
 ==========================
+
+be sure to add github repo link too
