@@ -112,7 +112,9 @@ renderPlot({
   
   ggplot(romance_data, aes(x = year, 
                            y = reviews)) +
-  geom_jitter(shape = "\u2665", size = 5, color = "hotpink") +
+  geom_jitter(shape = "\u2665", 
+              size = 5, 
+              color = "hotpink") +
   labs(
     x = "Publication Year", 
     y = "Amount of Reviews per Book"
@@ -178,7 +180,8 @@ renderPlot({
   ggplot(data, aes(x = year, 
                    y = rating, 
                    label = title)) +
-  geom_point(shape = "\u2665", size = 5) + #heart shape and size
+  geom_point(shape = "\u2665", 
+             size = 5) + #heart shape and size
   geom_smooth() +
   geom_text_repel() + #labels points
   labs(
@@ -201,7 +204,8 @@ renderPlot({
   ggplot(data, aes(x = year, 
                    y = rating, 
                    label = title)) +
-  geom_point(shape = "\u2665", size = 5) + #heart shape and size
+  geom_point(shape = "\u2665", 
+             size = 5) + #heart shape and size
   geom_smooth() +
   geom_text_repel() + #labels points
   labs(
@@ -354,7 +358,9 @@ renderPlotly({
     )
   
   if (input$show_smooth) {
-    p <- p + geom_smooth(method = "lm", se = FALSE, color = "#C2185B") # if else for the click of the smooth line
+    p <- p + geom_smooth(method = "lm", 
+                         se = FALSE, 
+                         color = "#C2185B") # if else for the click of the smooth line
   }
   
   ggplotly(p, tooltip = "text")
@@ -419,13 +425,13 @@ Main Takeaways (hopefully a new book!)
 
 By viewing and interacting with this webpage, we hope that you gain some insights on trends and distributions in romance novels and possibly add to your "to be read" list!
 
-Some key aspects of this page include:
+**Some key aspects of this page include:**
 
 - Finding a book based on reviews & rating, arranged by either author, genre, or publisher.
 
 - Analyzing trends in reviews and ratings across time. 
 
-Some interesting findings:
+**Some interesting findings:**
 
 - Emily Henry has *two* "polarizing" books, or books with high amounts of one and five star reviews. 
 
@@ -433,4 +439,8 @@ Some interesting findings:
 
 - HQN Publishers have the most books with a high number of 4 and 5 star reviews
 
+**Find our Code Below!**
+
 To see code and data scraping, take a look at this [Github Repository](https://github.com/sophsax19/SDS264_FINAL_PROJECT) and view the files "data_cleanup.qmd" and "Project.Rmd"
+
+*This is a project made by [Sophie Saxton '28](https://github.com/sophsax19) and [Ali Staples '28](https://github.com/staple3-hub) as a part of a Data Science 2 class at St. Olaf College in Fall of 2026*
