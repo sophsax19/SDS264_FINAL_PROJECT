@@ -324,7 +324,7 @@ Choose a tag, and see the distribution of how old books are and what their avera
 
 This page shows a scatterplot with book age on the x axis, ranging from 3 years to 15 years, and average rating on the y axis, ranging from 1 star to 5 stars.
 
-Subgenres with a positive correlation with the older the book is includes: Unknown, Romance, Fiction, Fantasy, LGBTQ+, and Feel Good. There was a negative correlation with book age with Literay Fiction, Historical Fiction, myster, and Religion and Spirituality subgenres. The Adventureous, Horror, Suspenseful, Classic, Moving, and Inspirational subgenres did not include enough observations to determine a correlation.
+Subgenres with a positive correlation with the older the book is includes: Unknown, Romance, Fiction, Fantasy, LGBTQ+, and Feel Good. There was a negative correlation with book age with Literary Fiction, Historical Fiction, Mystery, and Religion and Spirituality subgenres. The Adventurous, Horror, Suspenseful, Classic, Moving, and Inspirational subgenres did not include enough observations to determine a correlation.
 
 Column {data-width=600}
 -------------------------
@@ -417,4 +417,20 @@ renderPlotly({
 Main Takeaways (hopefully a new book!)
 ==========================
 
-be sure to add github repo link too
+By viewing and interacting with this webpage, we hope that you gain some insights on trends and distributions in romance novels and possibly add to your "to be read" list!
+
+Some key aspects of this page include:
+
+- Finding a book based on reviews & rating, arranged by either author, genre, or publisher.
+
+- Analyzing trends in reviews and ratings across time. 
+
+Some interesting findings:
+
+- Emily Henry has *two* "polarizing" books, or books with high amounts of one and five star reviews. 
+
+- LGBTQ+ books have increased average rating the older they get. 
+
+- HQN Publishers have the most books with a high number of 4 and 5 star reviews
+
+To see code and data scraping, take a look at this [Github Repository](https://github.com/sophsax19/SDS264_FINAL_PROJECT) and view the files "data_cleanup.qmd" and "Project.Rmd"
